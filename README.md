@@ -50,6 +50,8 @@ It is the continuation of [Geniemoji 🧞‍♂️](https://github.com/virejdasa
 
 Add, edit and remove shortcuts from **Shortcuts** in the tray menu. A matching shortcut appears first in the results.
 
+One shortcut comes built in and can't be removed: `Oshe zy` → `( ͡° ͜ʖ ͡°)`.
+
 ### Export and import shortcuts
 <p align="center">
   <img src="assets/PreviewImg/crab-tray-shortcuts.png" alt="Shortcuts menu with Export to clipboard and Import from clipboard" width="552">

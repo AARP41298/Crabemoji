@@ -85,7 +85,7 @@ struct TrayStrings {
     add_shortcut: &'static str,
     edit_shortcut: &'static str,
     remove_shortcut: &'static str,
-    no_shortcuts: &'static str,
+    builtin_shortcut: &'static str,
     export_shortcuts: &'static str,
     import_shortcuts: &'static str,
     pause_in_fullscreen: &'static str,
@@ -110,7 +110,7 @@ const EN: TrayStrings = TrayStrings {
     add_shortcut: "Add shortcut…",
     edit_shortcut: "Edit",
     remove_shortcut: "Remove",
-    no_shortcuts: "No shortcuts yet",
+    builtin_shortcut: "built-in",
     export_shortcuts: "Export to clipboard",
     import_shortcuts: "Import from clipboard",
     pause_in_fullscreen: "Pause Ctrl+E in fullscreen apps",
@@ -135,7 +135,7 @@ const ES: TrayStrings = TrayStrings {
     add_shortcut: "Agregar atajo…",
     edit_shortcut: "Editar",
     remove_shortcut: "Eliminar",
-    no_shortcuts: "Sin atajos todavía",
+    builtin_shortcut: "integrado",
     export_shortcuts: "Exportar al portapapeles",
     import_shortcuts: "Importar del portapapeles",
     pause_in_fullscreen: "Pausar Ctrl+E en apps de pantalla completa",
@@ -198,18 +198,23 @@ fn build_tray_menu(app: &AppHandle, s: &Settings) -> tauri::Result<Menu<Wry>> {
             &PredefinedMenuItem::separator(app)?,
         ],
     )?;
-    if s.text_shortcuts.is_empty() {
-        shortcuts.append(&MenuItem::new(app, t.no_shortcuts, false, None::<&str>)?)?;
-    }
-    for shortcut in &s.text_shortcuts {
+    // Menus are single-line; "&" would be read as a mnemonic on Windows
+    let label_of = |shortcut: &TextShortcut| {
         let mut preview: String = shortcut.value.chars().take(28).collect();
         if shortcut.value.chars().count() > 28 {
             preview.push('…');
         }
-        // Menus are single-line; "&" would be read as a mnemonic on Windows
-        let label = format!("{} → {}", shortcut.trigger, preview)
+        format!("{} → {}", shortcut.trigger, preview)
             .replace(['\r', '\n'], " ")
-            .replace('&', "&&");
+            .replace('&', "&&")
+    };
+    // Built-ins are listed greyed out: they can't be edited or removed
+    for shortcut in settings::builtin_text_shortcuts() {
+        let label = format!("{}   ({})", label_of(&shortcut), t.builtin_shortcut);
+        shortcuts.append(&MenuItem::new(app, label, false, None::<&str>)?)?;
+    }
+    for shortcut in &s.text_shortcuts {
+        let label = label_of(shortcut);
         let item = Submenu::with_items(
             app,
             label,
@@ -573,7 +578,11 @@ fn getEmojisForSearchString(state: tauri::State<AppState>, arg: Option<String>) 
     let s = state.settings.lock().unwrap();
     state
         .index
-        .search(arg.as_deref().unwrap_or(""), &s.recents, &s.text_shortcuts)
+        .search(
+            arg.as_deref().unwrap_or(""),
+            &s.recents,
+            &settings::with_builtin_text_shortcuts(&s.text_shortcuts),
+        )
 }
 
 #[allow(non_snake_case)]

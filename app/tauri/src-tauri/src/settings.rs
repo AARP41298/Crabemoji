@@ -89,9 +89,24 @@ impl Settings {
     }
 }
 
-/// Trim triggers, drop empty/duplicate (case-insensitive) entries, sort by trigger.
+/// Built-in shortcuts: always offered in search and never saved, edited, removed,
+/// exported or replaced by a user shortcut with the same trigger.
+pub fn builtin_text_shortcuts() -> Vec<TextShortcut> {
+    vec![TextShortcut { trigger: "Oshe zy".into(), value: "( \u{361}\u{b0} \u{35c}\u{296} \u{361}\u{b0})".into() }]
+}
+
+/// Built-in shortcuts followed by the user's.
+pub fn with_builtin_text_shortcuts(user: &[TextShortcut]) -> Vec<TextShortcut> {
+    let mut all = builtin_text_shortcuts();
+    all.extend_from_slice(user);
+    all
+}
+
+/// Trim triggers, drop empty/duplicate (case-insensitive) entries and entries that
+/// would shadow a built-in shortcut, sort by trigger.
 pub fn normalize_text_shortcuts(list: Vec<TextShortcut>) -> Vec<TextShortcut> {
-    let mut seen = std::collections::HashSet::new();
+    let mut seen: std::collections::HashSet<String> =
+        builtin_text_shortcuts().into_iter().map(|b| b.trigger.to_lowercase()).collect();
     let mut out: Vec<TextShortcut> = list
         .into_iter()
         .filter_map(|item| {
@@ -147,6 +162,20 @@ mod tests {
         let code = export_text_shortcuts(&list).unwrap();
         let wrapped = format!("  {}\r\n{}  ", &code[..10], &code[10..]);
         assert_eq!(import_text_shortcuts(&wrapped).unwrap(), normalize_text_shortcuts(list));
+    }
+
+    #[test]
+    fn builtin_cannot_be_replaced_or_stored() {
+        let user = vec![
+            TextShortcut { trigger: " OSHE ZY ".into(), value: "mine".into() },
+            TextShortcut { trigger: "shrug".into(), value: "x".into() },
+        ];
+        let kept = normalize_text_shortcuts(user);
+        assert_eq!(kept.len(), 1);
+        assert_eq!(kept[0].trigger, "shrug");
+        let all = with_builtin_text_shortcuts(&kept);
+        assert_eq!(all[0].trigger, "Oshe zy");
+        assert_eq!(all[0].value, "( ͡° ͜ʖ ͡°)");
     }
 
     #[test]

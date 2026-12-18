@@ -129,4 +129,14 @@ mod tests {
         assert_eq!(results[0]["kind"], "shortcut");
         assert!(results.len() > 1);
     }
+
+    #[test]
+    fn builtin_shortcut_is_searchable() {
+        let index = EmojiIndex::load();
+        let shortcuts = crate::settings::with_builtin_text_shortcuts(&[]);
+        let results = index.search("oshe", &[], &shortcuts);
+        assert_eq!(results[0]["kind"], "shortcut");
+        assert_eq!(results[0]["name"], "Oshe zy");
+        assert_eq!(results[0]["char"], "( ͡° ͜ʖ ͡°)");
+    }
 }
