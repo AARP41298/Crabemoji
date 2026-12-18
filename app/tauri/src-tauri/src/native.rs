@@ -53,6 +53,25 @@ fn run(cmd: &str, args: &[&str]) -> Result<(), String> {
         .ok_or_else(|| format!("{cmd} exited with {status}"))
 }
 
+/// Show an OK message box without blocking the caller (tray menu handler).
+#[cfg(windows)]
+pub fn message_box(title: &str, text: &str, is_error: bool) {
+    use windows::core::HSTRING;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        MessageBoxW, MB_ICONERROR, MB_ICONINFORMATION, MB_OK, MB_SETFOREGROUND, MB_TOPMOST,
+    };
+    let (title, text) = (HSTRING::from(title), HSTRING::from(text));
+    let icon = if is_error { MB_ICONERROR } else { MB_ICONINFORMATION };
+    std::thread::spawn(move || unsafe {
+        MessageBoxW(None, &text, &title, MB_OK | icon | MB_SETFOREGROUND | MB_TOPMOST);
+    });
+}
+
+#[cfg(not(windows))]
+pub fn message_box(title: &str, text: &str, _is_error: bool) {
+    eprintln!("{title}: {text}");
+}
+
 pub fn fullscreen_detection_supported() -> bool {
     cfg!(windows)
 }

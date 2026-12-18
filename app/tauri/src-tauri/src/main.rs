@@ -4,7 +4,7 @@
 //! pause, start with Windows, exit),
 //! Ctrl+E summon with pause while a fullscreen app is in front, search with recents
 //! and text shortcuts, copy + native paste, settings (imported from the Electron app),
-//! text-shortcut editor window, About window.
+//! text-shortcut editor window, shortcut export/import (base64 in the clipboard), About window.
 //! Not yet ported: the Twemoji warning dialog.
 
 // Don't open a console window next to the app in release builds on Windows
@@ -86,6 +86,8 @@ struct TrayStrings {
     edit_shortcut: &'static str,
     remove_shortcut: &'static str,
     no_shortcuts: &'static str,
+    export_shortcuts: &'static str,
+    import_shortcuts: &'static str,
     pause_in_fullscreen: &'static str,
     start_with_windows: &'static str,
     about: &'static str,
@@ -109,6 +111,8 @@ const EN: TrayStrings = TrayStrings {
     edit_shortcut: "Edit",
     remove_shortcut: "Remove",
     no_shortcuts: "No shortcuts yet",
+    export_shortcuts: "Export to clipboard",
+    import_shortcuts: "Import from clipboard",
     pause_in_fullscreen: "Pause Ctrl+E in fullscreen apps",
     start_with_windows: "Start with Windows",
     about: "About Crabemoji",
@@ -132,6 +136,8 @@ const ES: TrayStrings = TrayStrings {
     edit_shortcut: "Editar",
     remove_shortcut: "Eliminar",
     no_shortcuts: "Sin atajos todavía",
+    export_shortcuts: "Exportar al portapapeles",
+    import_shortcuts: "Importar del portapapeles",
     pause_in_fullscreen: "Pausar Ctrl+E en apps de pantalla completa",
     start_with_windows: "Iniciar con Windows",
     about: "Acerca de Crabemoji",
@@ -181,6 +187,14 @@ fn build_tray_menu(app: &AppHandle, s: &Settings) -> tauri::Result<Menu<Wry>> {
         true,
         &[
             &MenuItem::with_id(app, "shortcutAdd", t.add_shortcut, true, None::<&str>)?,
+            &MenuItem::with_id(
+                app,
+                "shortcutExport",
+                t.export_shortcuts,
+                !s.text_shortcuts.is_empty(),
+                None::<&str>,
+            )?,
+            &MenuItem::with_id(app, "shortcutImport", t.import_shortcuts, true, None::<&str>)?,
             &PredefinedMenuItem::separator(app)?,
         ],
     )?;
@@ -258,6 +272,8 @@ fn on_tray_menu(app: &AppHandle, id: &str) {
         "show" => show_window(app),
         "about" => open_about_window(app),
         "shortcutAdd" => open_shortcut_window(app, None),
+        "shortcutExport" => export_shortcuts(app),
+        "shortcutImport" => import_shortcuts(app),
         "exit" => {
             let _ = app.global_shortcut().unregister_all();
             // Tear the WebView2 windows down first; exiting with them alive makes the
@@ -312,6 +328,88 @@ fn on_tray_menu(app: &AppHandle, id: &str) {
             let _ = app.emit_to("main", event, value);
         }
     }
+}
+
+// ---------------------------------------------------------------- shortcut export / import
+
+/// Copy every text shortcut to the clipboard as base64 of their JSON list.
+fn export_shortcuts(app: &AppHandle) {
+    let s = app.state::<AppState>().snapshot();
+    let es = s.language == "es";
+    let result = settings::export_text_shortcuts(&s.text_shortcuts)
+        .and_then(|code| app.clipboard().write_text(code).map_err(|e| e.to_string()));
+    match result {
+        Ok(()) => native::message_box(
+            "Crabemoji",
+            &if es {
+                format!("{} atajos copiados al portapapeles.\nPégalos en otro Crabemoji con Atajos > Importar del portapapeles.", s.text_shortcuts.len())
+            } else {
+                format!("{} shortcuts copied to the clipboard.\nPaste them into another Crabemoji with Shortcuts > Import from clipboard.", s.text_shortcuts.len())
+            },
+            false,
+        ),
+        Err(err) => native::message_box(
+            "Crabemoji",
+            &if es { format!("No se pudieron exportar los atajos: {err}") } else { format!("Could not export shortcuts: {err}") },
+            true,
+        ),
+    }
+}
+
+/// Read a code made by export_shortcuts from the clipboard and merge it in;
+/// an imported shortcut replaces an existing one with the same trigger.
+fn import_shortcuts(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    let es = state.snapshot().language == "es";
+    let imported = app
+        .clipboard()
+        .read_text()
+        .map_err(|e| e.to_string())
+        .and_then(|text| settings::import_text_shortcuts(&text));
+    let imported = match imported {
+        Ok(list) => list,
+        Err(err) => {
+            eprintln!("Shortcut import failed: {err}");
+            return native::message_box(
+                "Crabemoji",
+                if es {
+                    "El portapapeles no tiene atajos de Crabemoji.\nCopia primero el texto de Atajos > Exportar al portapapeles."
+                } else {
+                    "The clipboard doesn't hold Crabemoji shortcuts.\nCopy the text from Shortcuts > Export to clipboard first."
+                },
+                true,
+            );
+        }
+    };
+    let (mut added, mut replaced) = (0, 0);
+    let s = state.update(|s| {
+        for item in imported {
+            let key = item.trigger.to_lowercase();
+            match s.text_shortcuts.iter_mut().find(|old| old.trigger.to_lowercase() == key) {
+                Some(old) => {
+                    if *old != item {
+                        replaced += 1;
+                    }
+                    *old = item;
+                }
+                None => {
+                    added += 1;
+                    s.text_shortcuts.push(item);
+                }
+            }
+        }
+        s.text_shortcuts = settings::normalize_text_shortcuts(std::mem::take(&mut s.text_shortcuts));
+    });
+    refresh_tray_menu(app, &s);
+    native::message_box(
+        "Crabemoji",
+        &if es {
+            format!("Atajos importados: {added} nuevos, {replaced} actualizados.")
+        } else {
+            format!("Shortcuts imported: {added} new, {replaced} updated.")
+        },
+        false,
+    );
 }
 
 // ---------------------------------------------------------------- main window

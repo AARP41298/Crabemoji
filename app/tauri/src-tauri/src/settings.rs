@@ -107,6 +107,57 @@ pub fn normalize_text_shortcuts(list: Vec<TextShortcut>) -> Vec<TextShortcut> {
     out
 }
 
+/// Shortcuts as a portable code: base64 of their JSON list, `[{"trigger","value"}]`.
+pub fn export_text_shortcuts(list: &[TextShortcut]) -> Result<String, String> {
+    use base64::Engine as _;
+    let json = serde_json::to_string(list).map_err(|e| e.to_string())?;
+    Ok(base64::engine::general_purpose::STANDARD.encode(json))
+}
+
+/// Parse a code from export_text_shortcuts. Whitespace (line breaks from chat apps)
+/// is ignored; an empty or invalid code is an error.
+pub fn import_text_shortcuts(code: &str) -> Result<Vec<TextShortcut>, String> {
+    use base64::Engine as _;
+    let compact: String = code.chars().filter(|c| !c.is_whitespace()).collect();
+    if compact.is_empty() {
+        return Err("empty clipboard".into());
+    }
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(compact.as_bytes())
+        .map_err(|e| format!("not base64: {e}"))?;
+    let list: Vec<TextShortcut> =
+        serde_json::from_slice(&bytes).map_err(|e| format!("not a shortcut list: {e}"))?;
+    let list = normalize_text_shortcuts(list);
+    if list.is_empty() {
+        return Err("no shortcuts in the code".into());
+    }
+    Ok(list)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn export_import_round_trip() {
+        let list = vec![
+            TextShortcut { trigger: "shrug".into(), value: "¯\\_(ツ)_/¯".into() },
+            TextShortcut { trigger: "mail".into(), value: "line 1\nline 2 & more 🦀".into() },
+        ];
+        let code = export_text_shortcuts(&list).unwrap();
+        let wrapped = format!("  {}\r\n{}  ", &code[..10], &code[10..]);
+        assert_eq!(import_text_shortcuts(&wrapped).unwrap(), normalize_text_shortcuts(list));
+    }
+
+    #[test]
+    fn import_rejects_garbage() {
+        assert!(import_text_shortcuts("").is_err());
+        assert!(import_text_shortcuts("hello world!").is_err());
+        assert!(import_text_shortcuts("e30=").is_err()); // {}
+        assert!(import_text_shortcuts("W10=").is_err()); // []
+    }
+}
+
 /// electron-store keeps its data in <userData>/config.json, where userData is
 /// %APPDATA%/geniemoji on Windows (named after package.json "name").
 fn electron_store_path() -> Option<PathBuf> {
