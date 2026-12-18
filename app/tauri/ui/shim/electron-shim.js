@@ -47,7 +47,7 @@
   // Update feed: index.js fetches Geniemoji's RemoteJSON feed; sync-ui.mjs swaps that
   // fetch for this one, which answers in the same shape from GitHub releases tagged
   // crab<version> (crab1.0.0, crab1.1.0, ...). Normal releases and pre-releases both count.
-  const RELEASES_URL = "https://api.github.com/repos/AARP41298/Geniemoji/releases?per_page=100";
+  const RELEASES_URL = "https://api.github.com/repos/AARP41298/Crabemoji/releases?per_page=100";
   const CRAB_TAG = /^crab(\d+)\.(\d+)\.(\d+)$/;
 
   function parseVersion(text) {

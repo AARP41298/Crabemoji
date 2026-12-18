@@ -1,81 +1,107 @@
-[![Github All Releases](https://img.shields.io/github/downloads/virejdasani/geniemoji/total.svg)]()
-[![GitHub license](https://img.shields.io/github/license/virejdasani/geniemoji)](https://github.com/virejdasani/geniemoji/blob/master/LICENSE)
-[![GitHub release](https://img.shields.io/github/release/virejdasani/geniemoji)](https://GitHub.com/virejdasani/geniemoji/releases/)
+[![GitHub release](https://img.shields.io/github/v/release/AARP41298/Crabemoji?include_prereleases)](https://github.com/AARP41298/Crabemoji/releases)
+[![Downloads](https://img.shields.io/github/downloads/AARP41298/Crabemoji/total.svg)](https://github.com/AARP41298/Crabemoji/releases)
+[![License](https://img.shields.io/github/license/AARP41298/Crabemoji)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com)
-[![Open Source? Yes!](https://badgen.net/badge/Open%20Source%20%3F/Yes%21/blue?icon=github)](https://github.com/virejdasani/geniemoji/)
 
-<img src="https://github.com/virejdasani/Geniemoji/blob/master/assets/PreviewImg/geniemojiBanner.png" alt="Geniemoji - The emoji genie">
+<p align="center">
+  <img src="app/tauri/src-tauri/icons/crab-tray.svg" alt="Crabemoji" width="96">
+</p>
 
-# Geniemoji 🧞‍♂️
-The Emoji Genie
+# Crabemoji 🦀
+A fast emoji picker for Windows that lives in your tray.
 
-## What is Geniemoji?
-Geniemoji is an app that makes using emojis on desktop simpler than ever           
-It works on operating systems including Windows, MacOS, and Linux!           
-It is an open source, desktop app built using Electron                         
-Its purpose is to serve you with the most relevant emojis based on your command!
+## What is Crabemoji?
+Crabemoji makes using emojis on the desktop simpler than ever. Press <kbd>Control</kbd> + <kbd>e</kbd> in any app, type what you're looking for and press <kbd>Enter</kbd>: the emoji is pasted right where you were typing.
+
+It is the continuation of [Geniemoji 🧞‍♂️](https://github.com/virejdasani/Geniemoji), rebuilt with [Tauri](https://tauri.app/) and Rust instead of Electron, so the installer is about 1.5 MB and the app starts instantly.
 
 ## How does it work?
-- Geniemoji lives in your Menu Bar once the app is launched
-- The app doesn't show up in the dock or anywhere else
-- You can summon Geniemoji using either the shortcut keys: <kbd>Control</kbd> + <kbd>e</kbd> or by pressing its icon in the menu bar
-- The shortcut keys are the same across all operating systems
+- Crabemoji lives in the system tray once it's launched; it doesn't show up in the taskbar
+- Summon it with <kbd>Control</kbd> + <kbd>e</kbd> or by clicking its tray icon
+- Right-click the tray icon for settings, shortcuts and About
+
+<p align="center">
+  <img src="assets/PreviewImg/crab-search-list.png" alt="Crabemoji emoji search in list view" width="352">
+  &nbsp;
+  <img src="assets/PreviewImg/crab-search-grid.png" alt="Crabemoji emoji search in grid view" width="352">
+</p>
 
 ## Features
 - Up to date with **Unicode Emoji 18.0** (3,963 fully-qualified emoji, including 🫫 🫹 🫺 🫌 🫝 🛙 🪋 🪌 🪍)
-- Search in **English** or **Spanish**, with names and keywords from Unicode CLDR
+- Search in **English** or **Spanish**, with names and keywords from Unicode CLDR (accents optional)
 - Recently used emoji show up at the top
 - Switch between **list** and **grid** view from the tray menu
 - Navigate results with the arrow keys and press <kbd>Enter</kbd> to paste the selected emoji
 - Press <kbd>Shift</kbd> + <kbd>Enter</kbd> (or <kbd>Shift</kbd>-click) to collect several emojis, then <kbd>Enter</kbd> to paste them all at once
-- **Custom shortcuts** (Windows / Linux): add your own text triggers that expand to any emoji or text
-- **Start at login** (Windows): launch Geniemoji when you sign in
-- **Game friendly** (Windows): while a fullscreen app (game, fullscreen video, presentation) is in front, Geniemoji releases <kbd>Control</kbd> + <kbd>e</kbd> so the game gets the key, and takes it back when you leave. Toggle it with "Pause Ctrl+E in fullscreen apps" in the tray menu
-- **About** window in the tray menu with credits for the original author, contributors and the open-source projects Geniemoji uses
-- **Emoji style** (Windows / Linux): pick **System**, **Twemoji** or **OpenMoji** from the tray menu. With System, country flags, combined emoji and new emoji that your emoji font can't draw are shown as images. The style only changes how emoji look in Geniemoji; the real emoji is still what gets pasted
+- **Text shortcuts**: add your own triggers that expand to any emoji or text, like `shrug` → `¯\_(ツ)_/¯`. Type the trigger in the search and press <kbd>Enter</kbd>
+- **Export / import shortcuts**: copy all your shortcuts as one code and paste them into Crabemoji on another computer
+- **Emoji style**: pick **System**, **Twemoji** or **OpenMoji**. With System, country flags, combined emoji and new emoji that your emoji font can't draw are shown as images. The style only changes how emoji look in Crabemoji; the real emoji is still what gets pasted
+- **Game friendly**: while a fullscreen app (game, fullscreen video, presentation) is in front, Crabemoji releases <kbd>Control</kbd> + <kbd>e</kbd> so the game gets the key, and takes it back when you leave. Toggle it with "Pause Ctrl+E in fullscreen apps" in the tray menu
+- **Start with Windows** from the tray menu
+- **Update notice**: the start screen tells you when a newer release is available
+- Coming from Geniemoji? Your language, view, style, shortcuts and recent emoji are imported on the first run
 
 > Twemoji doesn't include the Unicode 18.0 emoji yet, so they are hidden with that style. OpenMoji (and System, through OpenMoji images) already shows them.
 
-Emoji images: [Twemoji](https://github.com/jdecked/twemoji) (CC BY 4.0) and [OpenMoji](https://openmoji.org/) (CC BY-SA 4.0).
+### Text shortcuts
+<p align="center">
+  <img src="assets/PreviewImg/crab-shortcut.png" alt="A text shortcut at the top of the search results" width="352">
+</p>
 
-# This is Geniemoji 🧞‍♂️
-<img src="https://github.com/virejdasani/Geniemoji/blob/master/assets/PreviewImg/SC-menuBarIcon.png" alt="Geniemoji Tray Icon">
+Add, edit and remove shortcuts from **Shortcuts** in the tray menu. A matching shortcut appears first in the results.
 
-> Geniemoji lives in your menu bar 👆    
+### Export and import shortcuts
+<p align="center">
+  <img src="assets/PreviewImg/crab-tray-shortcuts.png" alt="Shortcuts menu with Export to clipboard and Import from clipboard" width="552">
+</p>
 
-<img src="https://github.com/virejdasani/Geniemoji/blob/master/assets/PreviewImg/SC-navigation.png" alt="Geniemoji Preview Image">
+- **Export to clipboard** copies all your shortcuts as one text code (base64). Send it to yourself in a chat, an email or a note
+- On the other computer, copy that code and choose **Import from clipboard**. The shortcuts are added to the ones you have; one with the same trigger is replaced
 
-> Geniemoji start page 👆       
+<p align="center">
+  <img src="assets/PreviewImg/crab-export.png" alt="Export confirmation" width="403">
+</p>
 
-<img src="https://github.com/virejdasani/Geniemoji/blob/master/assets/PreviewImg/SC-angryEmoji.png" alt="Geniemoji Preview Image">
+### About
+<p align="center">
+  <img src="assets/PreviewImg/crab-about.png" alt="About Crabemoji window" width="300">
+</p>
 
-> Geniemoji emoji search 👆       
+Emoji images: [Twemoji](https://github.com/jdecked/twemoji) (CC BY 4.0) and [OpenMoji](https://openmoji.org/) (CC BY-SA 4.0). The crab icon is OpenMoji's 🦀.
 
-<img src="https://github.com/virejdasani/Geniemoji/blob/master/assets/PreviewImg/SC-geniemoji.png" alt="Geniemoji Preview Image">
+## Install
+Download `Crabemoji_<version>_x64-setup.exe` from [Releases](https://github.com/AARP41298/Crabemoji/releases) and run it. Releases marked *Pre-release* have the newest features before they become the latest version.
 
-> Geniemoji emoji search 👆                
-     
+Crabemoji is built and tested on Windows. The code has macOS and Linux paths, but there are no packages for them yet.
 
-## Using the app
-- Go to the releases tab and download the latest version for your operating system
-OR
-- clone the repo or download it as a zip
-- Run `npm install` followed by `npm start` inside `app/windowsNlinux` (Windows / Linux) or `app/macos` (MacOS) to run Geniemoji
-- See [app/README.md](app/README.md) for building the Windows installer and platform notes
+## Build from source
+Requirements: [Rust](https://rustup.rs/), [Node.js](https://nodejs.org/) and the [Tauri prerequisites](https://tauri.app/start/prerequisites/) for Windows (WebView2 and the MSVC build tools).
+
+```powershell
+cd app/tauri
+npm install
+npm run dev     # run it
+npm run build   # installer in src-tauri/target/release/bundle/nsis/
+```
+
+The web UI is shared with the Electron app in `app/windowsNlinux`; `npm run dev` and `npm run build` copy it into `app/tauri/ui` first (`scripts/sync-ui.mjs`).
 
 ## Emoji data
 - The emoji list lives in `app/*/src/emojis.json` and follows the official [Unicode full emoji list](https://www.unicode.org/emoji/charts/full-emoji-list.html)
 - Source files: [`assets/unicode`](assets/unicode) (`emoji-test.txt`, `emoji-sequences.txt`) and Spanish annotations from [CLDR](https://cldr.unicode.org/) in [`assets/cldr`](assets/cldr)
 
-### Antivirus warnings (Windows)
-Some antivirus products (for example McAfee) may warn about or block `Geniemoji-Setup-7.0.0.exe`. This is a false positive:
+## Antivirus warnings
+Some antivirus products may warn about the installer. This is a false positive:
 - The installer is not code-signed and is downloaded by few people, so reputation-based protection treats it as "unknown"
-- To paste the emoji into the app you were using, Geniemoji presses <kbd>Control</kbd> + <kbd>v</kbd> for you, and it can start with Windows if you enable it. Behavior-based scanners sometimes flag these patterns. Since v7.0.0 the keypress is sent natively (Win32 `SendInput`) instead of through a hidden PowerShell command, which was the most common trigger
-- The v7.0.0 installer scans clean on [VirusTotal (0/67 engines)](https://www.virustotal.com/gui/file/40b4c5008d1bee4f023f1748173cc4a7ecd3a46775159d9a8a32adc8dbd170ac) (SHA-256 `40b4c5008d1bee4f023f1748173cc4a7ecd3a46775159d9a8a32adc8dbd170ac`)
+- To paste the emoji into the app you were using, Crabemoji presses <kbd>Control</kbd> + <kbd>v</kbd> for you (natively, with Win32 `SendInput`), and it can start with Windows if you enable it. Behavior-based scanners sometimes flag these patterns
 
-You can check that your download is the same file with `Get-FileHash .\Geniemoji-Setup-7.0.0.exe` in PowerShell, or upload it to VirusTotal yourself. If your antivirus still blocks it, you can restore the file from quarantine or add an exception. You can also build it yourself from source (see [app/README.md](app/README.md)).
+You can upload the installer to [VirusTotal](https://www.virustotal.com/) yourself, restore it from quarantine, add an exception, or build it from source.
 
-### Check out Geniemoji on YouTube [here](https://youtu.be/2k41mwqKN9A)
+## Thanks, Geniemoji 🧞‍♂️
+Crabemoji exists because of [Geniemoji](https://github.com/virejdasani/Geniemoji), the emoji genie created by [Virej Dasani](https://github.com/virejdasani). The idea, the search, the look and the Ctrl+E habit all come from it. Thank you, Virej, and thanks to everyone who contributed to Geniemoji over the years, including [Tomer Shvueli](https://github.com/tomershvueli) and Thomas Ames.
 
-## Publication(s)
-- [Softpedia article on Geniemoji](https://www.softpedia.com/get/Internet/Chat/Other-Chat-Tools/Geniemoji.shtml)
+- The Electron version of Geniemoji is still in this repository in [`app/windowsNlinux`](app/windowsNlinux) and [`app/macos`](app/macos), and the code from before Crabemoji is kept on the [`geniemoji-legacy`](https://github.com/AARP41298/Crabemoji/tree/geniemoji-legacy) branch
+- Geniemoji on [YouTube](https://youtu.be/2k41mwqKN9A) and [Softpedia](https://www.softpedia.com/get/Internet/Chat/Other-Chat-Tools/Geniemoji.shtml)
+
+## License
+[MIT](LICENSE), like Geniemoji.
